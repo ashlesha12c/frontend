@@ -1,0 +1,179 @@
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Educational Content</h2>
+                <button class="btn btn-primary" ng-if="AuthService.canContribute()" 
+                        ng-click="$location.path('/content/create')">
+                    <i class="fas fa-plus"></i> Create Content
+                </button>
+            </div>
+
+            <!-- Search and Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="contentSearch" class="form-label">Search</label>
+                            <input type="text" class="form-control" id="contentSearch" 
+                                   ng-model="filters.search" 
+                                   ng-change="searchContent()"
+                                   placeholder="Search content...">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="contentType" class="form-label">Content Type</label>
+                            <select class="form-select" id="contentType" 
+                                    ng-model="filters.type" 
+                                    ng-change="searchContent()">
+                                <option value="">All Types</option>
+                                <option ng-repeat="type in contentTypes" value="{{type.id}}">
+                                    {{type.name}}
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="contentCategory" class="form-label">Category</label>
+                            <select class="form-select" id="contentCategory" 
+                                    ng-model="filters.category" 
+                                    ng-change="searchContent()">
+                                <option value="">All Categories</option>
+                                <option ng-repeat="category in contentCategories" value="{{category}}">
+                                    {{category}}
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="contentPerPage" class="form-label">Items</label>
+                            <select class="form-select" id="contentPerPage" 
+                                    ng-model="filters.per_page" 
+                                    ng-change="searchContent()">
+                                <option value="10">10 per page</option>
+                                <option value="20">20 per page</option>
+                                <option value="50">50 per page</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="text-center py-5" ng-if="loading">
+                <div class="loading-spinner mx-auto mb-3"></div>
+                <p>Loading content...</p>
+            </div>
+
+            <!-- Content Grid -->
+            <div class="row" ng-if="!loading && contentItems.length > 0">
+                <div class="col-md-6 col-lg-4" ng-repeat="content in contentItems">
+                    <div class="cultural-card h-100">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title">{{content.title}}</h5>
+                                <div>
+                                    <span class="badge sensitivity-badge badge-{{content.sensitivity_level}}">
+                                        {{content.sensitivity_level | capitalize}}
+                                    </span>
+                                    <span class="badge bg-warning" ng-if="content.requires_premium">
+                                        <i class="fas fa-crown"></i> Premium
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <p class="card-text text-muted mb-2">
+                                <small>
+                                    <i class="fas fa-{{getContentIcon(content.content_type)}}"></i>
+                                    {{content.content_type | capitalize}}
+                                    <span class="ms-2">
+                                        <i class="fas fa-clock"></i> {{content.reading_time || 5}} min
+                                    </span>
+                                </small>
+                            </p>
+                            
+                            <p class="card-text flex-grow-1">
+                                {{(content.content || 'No content preview available') | limitTo: 120}}...
+                            </p>
+                            
+                            <div class="content-meta mb-3">
+                                <small class="text-muted">
+                                    <strong>Category:</strong> {{content.category || 'General'}}<br>
+                                    <span ng-if="content.tags && content.tags.length > 0">
+                                        <strong>Tags:</strong> {{content.tags.join(', ')}}
+                                    </span>
+                                </small>
+                            </div>
+                            
+                            <div class="mt-auto">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <a ng-href="#/content/{{content.id}}" 
+                                       class="btn btn-primary btn-sm"
+                                       ng-class="{'disabled': !canAccessContent(content)}"
+                                       ng-if="canAccessContent(content)">
+                                        View Content
+                                    </a>
+                                    <button class="btn btn-outline-warning btn-sm" 
+                                            ng-if="!canAccessContent(content)"
+                                            disabled>
+                                        <i class="fas fa-lock"></i> Premium
+                                    </button>
+                                    <span class="badge bg-secondary">
+                                        {{content.created_at | date:'MMM d'}}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- No Results -->
+            <div class="text-center py-5" ng-if="!loading && contentItems.length === 0">
+                <i class="fas fa-book fa-3x text-muted mb-3"></i>
+                <h4>No content found</h4>
+                <p class="text-muted">Try adjusting your search criteria</p>
+                <button class="btn btn-primary" ng-if="AuthService.canContribute()" 
+                        ng-click="$location.path('/content/create')">
+                    <i class="fas fa-plus"></i> Create First Content
+                </button>
+            </div>
+
+            <!-- Pagination -->
+            <nav ng-if="totalPages > 1 && !loading">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item" ng-class="{disabled: currentPage === 1}">
+                        <a class="page-link" href="#" ng-click="changePage(currentPage - 1)">
+                            <i class="fas fa-chevron-left"></i> Previous
+                        </a>
+                    </li>
+                    
+                    <li class="page-item" ng-repeat="page in [] | range:1:totalPages" 
+                        ng-class="{active: page === currentPage}">
+                        <a class="page-link" href="#" ng-click="changePage(page)">{{page}}</a>
+                    </li>
+                    
+                    <li class="page-item" ng-class="{disabled: currentPage === totalPages}">
+                        <a class="page-link" href="#" ng-click="changePage(currentPage + 1)">
+                            Next <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<script>
+// Helper function for content icons
+angular.module('maoriCulturalApp').run(['$rootScope', function($rootScope) {
+    $rootScope.getContentIcon = function(contentType) {
+        var icons = {
+            'article': 'file-alt',
+            'video': 'video',
+            'audio': 'headphones',
+            'document': 'file-pdf',
+            'lesson': 'graduation-cap',
+            'quiz': 'question-circle'
+        };
+        return icons[contentType] || 'file';
+    };
+}]);
+</script>

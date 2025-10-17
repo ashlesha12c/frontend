@@ -1,0 +1,221 @@
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="#/dashboard">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Kaiārahi Panel</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-user-shield"></i> Kaiārahi Panel</h2>
+                <span class="badge bg-success">
+                    <i class="fas fa-user-tie"></i> Cultural Advisor
+                </span>
+            </div>
+
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <strong>Kaiārahi Role:</strong> As a cultural advisor, you can verify artifacts, 
+                provide cultural guidance, and ensure content respects Māori protocols and traditions.
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="text-center py-5" ng-if="loading">
+                <div class="loading-spinner mx-auto mb-3"></div>
+                <p>Loading kaiārahi data...</p>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="row mb-4" ng-if="!loading">
+                <div class="col-md-4">
+                    <div class="cultural-card text-center">
+                        <div class="card-body">
+                            <h3 class="stats-number text-warning">{{pendingArtifacts.length}}</h3>
+                            <p class="text-muted mb-0">Pending Verification</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="cultural-card text-center">
+                        <div class="card-body">
+                            <h3 class="stats-number text-success">{{verifiedArtifacts.length}}</h3>
+                            <p class="text-muted mb-0">Recently Verified</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="cultural-card text-center">
+                        <div class="card-body">
+                            <h3 class="stats-number text-info">{{getTotalVerifiedCount()}}</h3>
+                            <p class="text-muted mb-0">Total Verified</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pending Artifacts -->
+            <div class="row" ng-if="!loading">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-clock"></i> Artifacts Pending Verification
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Title</th>
+                                            <th>Category</th>
+                                            <th>Sensitivity</th>
+                                            <th>Contributor</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr ng-repeat="artifact in pendingArtifacts">
+                                            <td>
+                                                <strong>{{artifact.title}}</strong>
+                                                <div ng-if="artifact.title_maori" class="maori-text small">
+                                                    {{artifact.title_maori}}
+                                                </div>
+                                            </td>
+                                            <td>{{artifact.category}}</td>
+                                            <td>
+                                                <span class="badge sensitivity-badge badge-{{artifact.sensitivity_level}}">
+                                                    {{artifact.sensitivity_level | capitalize}}
+                                                </span>
+                                            </td>
+                                            <td>{{artifact.contributor?.email}}</td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <button class="btn btn-success" ng-click="verifyArtifact(artifact)">
+                                                        <i class="fas fa-check"></i> Verify
+                                                    </button>
+                                                    <button class="btn btn-outline-danger" ng-click="rejectArtifact(artifact)">
+                                                        <i class="fas fa-times"></i> Reject
+                                                    </button>
+                                                    <a ng-href="#/artifacts/{{artifact.id}}" class="btn btn-outline-primary">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr ng-if="pendingArtifacts.length === 0">
+                                            <td colspan="5" class="text-center text-muted">
+                                                <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                                                <p>No artifacts pending verification</p>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recently Verified -->
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-check-circle"></i> Recently Verified
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item" ng-repeat="artifact in verifiedArtifacts | limitTo: 5">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <strong>{{artifact.title}}</strong>
+                                            <div class="small text-muted">
+                                                {{artifact.category}} • {{artifact.sensitivity_level}}
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">
+                                            {{artifact.created_at | date:'shortDate'}}
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="list-group-item text-center text-muted" 
+                                     ng-if="verifiedArtifacts.length === 0">
+                                    No recently verified artifacts
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="card mt-4">
+                        <div class="card-body">
+                            <h6 class="card-title">Quick Actions</h6>
+                            <div class="d-grid gap-2">
+                                <a href="#/artifacts" class="btn btn-outline-primary">
+                                    <i class="fas fa-history"></i> Browse All Artifacts
+                                </a>
+                                <a href="#/content" class="btn btn-outline-success">
+                                    <i class="fas fa-book"></i> Review Content
+                                </a>
+                                <button class="btn btn-outline-info">
+                                    <i class="fas fa-comments"></i> Cultural Guidance
+                                </button>
+                                <button class="btn btn-outline-warning">
+                                    <i class="fas fa-file-alt"></i> Generate Report
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cultural Guidelines -->
+            <div class="cultural-card mt-4">
+                <div class="card-body">
+                    <h5 class="card-title">Cultural Verification Guidelines</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-check text-success"></i> Cultural Accuracy</h6>
+                            <ul class="small">
+                                <li>Verify information aligns with traditional knowledge</li>
+                                <li>Ensure proper use of Māori terminology</li>
+                                <li>Check cultural context and significance</li>
+                                <li>Confirm appropriate sensitivity levels</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-shield-alt text-primary"></i> Protocol Compliance</h6>
+                            <ul class="small">
+                                <li>Respect cultural protocols and traditions</li>
+                                <li>Ensure proper attribution and permissions</li>
+                                <li>Verify appropriate access restrictions</li>
+                                <li>Maintain cultural integrity and respect</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning mt-3">
+                        <h6><i class="fas fa-exclamation-triangle"></i> Important Notice</h6>
+                        <p class="mb-0 small">
+                            As a kaiārahi, your verification carries cultural authority. 
+                            Only verify content that you are confident respects and preserves 
+                            Māori cultural heritage appropriately.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+angular.module('maoriCulturalApp').run(['$rootScope', function($rootScope) {
+    $rootScope.getTotalVerifiedCount = function() {
+        // This would typically come from an API call
+        return ($rootScope.verifiedArtifacts || []).length + 15; // Example count
+    };
+}]);
+</script>

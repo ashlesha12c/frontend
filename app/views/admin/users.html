@@ -1,0 +1,221 @@
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="#/admin">Admin</a></li>
+                    <li class="breadcrumb-item active">User Management</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-users"></i> User Management</h2>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary" ng-click="exportUsers()">
+                        <i class="fas fa-download"></i> Export Users
+                    </button>
+                </div>
+            </div>
+
+            <!-- User Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Role</label>
+                            <select class="form-select" ng-model="filters.role" ng-change="loadUsers()">
+                                <option value="">All Roles</option>
+                                <option value="free">Free</option>
+                                <option value="premium">Premium</option>
+                                <option value="kaiarahi">Kaiārahi</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Tier</label>
+                            <select class="form-select" ng-model="filters.tier" ng-change="loadUsers()">
+                                <option value="">All Tiers</option>
+                                <option value="free">Free</option>
+                                <option value="basic">Basic</option>
+                                <option value="premium">Premium</option>
+                                <option value="enterprise">Enterprise</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" ng-model="filters.status" ng-change="loadUsers()">
+                                <option value="">All Status</option>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Search</label>
+                            <input type="text" class="form-control" placeholder="Search users..." 
+                                   ng-model="filters.search" ng-change="loadUsers()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="text-center py-5" ng-if="loading">
+                <div class="loading-spinner mx-auto mb-3"></div>
+                <p>Loading users...</p>
+            </div>
+
+            <!-- Users Table -->
+            <div class="card" ng-if="!loading">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Contact</th>
+                                    <th>Role & Tier</th>
+                                    <th>Status</th>
+                                    <th>Activity</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr ng-repeat="user in users">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img ng-src="{{user.profile_picture || 'https://via.placeholder.com/40'}}" 
+                                                 alt="Profile" class="rounded-circle me-3" 
+                                                 style="width: 40px; height: 40px; object-fit: cover;">
+                                            <div>
+                                                <strong>{{user.first_name}} {{user.last_name}}</strong>
+                                                <div class="small text-muted" ng-if="user.iwi_affiliation">
+                                                    {{user.iwi_affiliation}}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>{{user.email}}</div>
+                                        <div class="small text-muted">
+                                            Language: {{user.preferred_language | uppercase}}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="mb-1">
+                                            <span class="badge bg-info">{{user.role}}</span>
+                                        </div>
+                                        <div>
+                                            <span class="badge" ng-class="{
+                                                'tier-badge-free': user.tier === 'free',
+                                                'tier-badge-basic': user.tier === 'basic', 
+                                                'tier-badge-premium': user.tier === 'premium',
+                                                'tier-badge-enterprise': user.tier === 'enterprise'
+                                            }">
+                                                {{user.tier}}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge" ng-class="user.is_active ? 'bg-success' : 'bg-danger'">
+                                            {{user.is_active ? 'Active' : 'Inactive'}}
+                                        </span>
+                                        <div class="small text-muted mt-1" ng-if="user.is_verified">
+                                            <i class="fas fa-check text-success"></i> Verified
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="small">
+                                            <div>Joined: {{user.created_at | date:'shortDate'}}</div>
+                                            <div>Chat Usage: {{user.daily_chat_usage || 0}}/day</div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-primary" 
+                                                    ng-click="viewUserDetails(user)">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="btn btn-outline-secondary" 
+                                                    ng-click="editUser(user)">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn" 
+                                                    ng-class="user.is_active ? 'btn-warning' : 'btn-success'"
+                                                    ng-click="toggleUserStatus(user)">
+                                                <i class="fas" ng-class="user.is_active ? 'fa-user-slash' : 'fa-user-check'"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- No Users -->
+                    <div class="text-center py-5" ng-if="users.length === 0">
+                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                        <h4>No users found</h4>
+                        <p class="text-muted">Try adjusting your search criteria</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Statistics -->
+            <div class="row mt-4" ng-if="!loading">
+                <div class="col-md-3">
+                    <div class="cultural-card text-center">
+                        <div class="card-body">
+                            <h3 class="stats-number text-primary">{{getUserCount('total')}}</h3>
+                            <p class="text-muted mb-0">Total Users</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="cultural-card text-center">
+                        <div class="card-body">
+                            <h3 class="stats-number text-success">{{getUserCount('active')}}</h3>
+                            <p class="text-muted mb-0">Active Users</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="cultural-card text-center">
+                        <div class="card-body">
+                            <h3 class="stats-number text-warning">{{getUserCount('premium')}}</h3>
+                            <p class="text-muted mb-0">Premium Users</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="cultural-card text-center">
+                        <div class="card-body">
+                            <h3 class="stats-number text-info">{{getUserCount('admin')}}</h3>
+                            <p class="text-muted mb-0">Admin Users</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+angular.module('maoriCulturalApp').run(['$rootScope', function($rootScope) {
+    $rootScope.getUserCount = function(type) {
+        if (!$rootScope.users) return 0;
+        
+        switch(type) {
+            case 'total':
+                return $rootScope.users.length;
+            case 'active':
+                return $rootScope.users.filter(function(user) { return user.is_active; }).length;
+            case 'premium':
+                return $rootScope.users.filter(function(user) { return user.tier !== 'free'; }).length;
+            case 'admin':
+                return $rootScope.users.filter(function(user) { return user.role === 'admin'; }).length;
+            default:
+                return 0;
+        }
+    };
+}]);
+</script>

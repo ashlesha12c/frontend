@@ -1,0 +1,187 @@
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="#/artifacts">Artifacts</a></li>
+                    <li class="breadcrumb-item active">Create New Artifact</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Create Cultural Artifact</h2>
+                <a href="#/artifacts" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Artifacts
+                </a>
+            </div>
+
+            <div class="alert alert-warning" role="alert" ng-if="!AuthService.isPremium()">
+                <i class="fas fa-exclamation-triangle"></i> 
+                <strong>Premium Feature:</strong> You need a premium subscription to contribute artifacts. 
+                <a href="#/profile/subscription" class="alert-link">Upgrade your account</a>.
+            </div>
+
+            <div class="cultural-card" ng-if="AuthService.isPremium()">
+                <div class="card-body">
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle"></i> 
+                        Please provide accurate information and respect cultural sensitivity when documenting artifacts.
+                    </div>
+
+                    <form ng-submit="createArtifact()">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="title" class="form-label">Title *</label>
+                                    <input type="text" class="form-control" id="title" 
+                                           ng-model="artifact.title" required 
+                                           placeholder="Enter artifact title">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="titleMaori" class="form-label">Title in Māori</label>
+                                    <input type="text" class="form-control" id="titleMaori" 
+                                           ng-model="artifact.title_maori" 
+                                           placeholder="Enter title in Te Reo Māori">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="category" class="form-label">Category *</label>
+                                    <select class="form-select" id="category" 
+                                            ng-model="artifact.category" required>
+                                        <option value="">Select a category</option>
+                                        <option ng-repeat="cat in categories" value="{{cat.id}}">
+                                            {{cat.name}}
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="sensitivity" class="form-label">Sensitivity Level *</label>
+                                    <select class="form-select" id="sensitivity" 
+                                            ng-model="artifact.sensitivity_level" required>
+                                        <option value="">Select sensitivity level</option>
+                                        <option ng-repeat="level in sensitivityLevels" value="{{level.value}}">
+                                            {{level.name}}
+                                        </option>
+                                    </select>
+                                    <div class="form-text">
+                                        <small ng-if="artifact.sensitivity_level === 'sacred'">
+                                            <i class="fas fa-exclamation-triangle text-warning"></i>
+                                            Sacred content requires cultural advisor approval
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="iwiOrigin" class="form-label">Iwi Origin</label>
+                                    <select class="form-select" id="iwiOrigin" 
+                                            ng-model="artifact.iwi_origin">
+                                        <option value="">Select iwi origin</option>
+                                        <option ng-repeat="iwi in iwiOrigins" value="{{iwi}}">
+                                            {{iwi}}
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="location" class="form-label">Location Found</label>
+                                    <input type="text" class="form-control" id="location" 
+                                           ng-model="artifact.location_found" 
+                                           placeholder="Where was this artifact found?">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" rows="4" 
+                                      ng-model="artifact.description" 
+                                      placeholder="Describe the artifact, its significance, and historical context"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="descriptionMaori" class="form-label">Description in Māori</label>
+                            <textarea class="form-control" id="descriptionMaori" rows="3" 
+                                      ng-model="artifact.description_maori" 
+                                      placeholder="Description in Te Reo Māori (optional)"></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="materials" class="form-label">Materials Used</label>
+                                    <input type="text" class="form-control" id="materials" 
+                                           ng-model="artifact.materials" 
+                                           placeholder="e.g., Wood, stone, bone, flax">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="dateCreated" class="form-label">Date Created</label>
+                                    <input type="text" class="form-control" id="dateCreated" 
+                                           ng-model="artifact.date_created" 
+                                           placeholder="e.g., Pre-1840, 19th Century">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="techniques" class="form-label">Techniques Used</label>
+                            <textarea class="form-control" id="techniques" rows="3" 
+                                      ng-model="artifact.techniques_used" 
+                                      placeholder="Describe the techniques and methods used in creating this artifact"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="protocols" class="form-label">Cultural Protocols</label>
+                            <textarea class="form-control" id="protocols" rows="3" 
+                                      ng-model="artifact.cultural_protocols" 
+                                      placeholder="Any cultural protocols or considerations for this artifact"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="restrictions" class="form-label">Access Restrictions</label>
+                            <textarea class="form-control" id="restrictions" rows="2" 
+                                      ng-model="artifact.access_restrictions" 
+                                      placeholder="Any access restrictions or special handling requirements"></textarea>
+                        </div>
+
+                        <div class="alert alert-cultural">
+                            <h6><i class="fas fa-shield-alt"></i> Cultural Sensitivity Notice</h6>
+                            <p class="mb-0 small">
+                                By submitting this artifact, you acknowledge that you have the appropriate cultural authority 
+                                and permissions to share this information. All submissions are reviewed by cultural advisors 
+                                before being made publicly available.
+                            </p>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary" ng-disabled="loading">
+                                <span ng-if="!loading">
+                                    <i class="fas fa-save"></i> Create Artifact
+                                </span>
+                                <span ng-if="loading">
+                                    <div class="loading-spinner me-2" style="display: inline-block; width: 1rem; height: 1rem;"></div>
+                                    Creating...
+                                </span>
+                            </button>
+                            <a href="#/artifacts" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

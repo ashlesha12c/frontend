@@ -1,0 +1,145 @@
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Cultural Artifacts</h2>
+                <button class="btn btn-primary" ng-if="AuthService.isPremium()" ng-click="$location.path('/artifacts/create')">
+                    <i class="fas fa-plus"></i> Add Artifact
+                </button>
+            </div>
+
+            <!-- Search and Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="search" class="form-label">Search</label>
+                            <input type="text" class="form-control" id="search" 
+                                   ng-model="filters.search" 
+                                   ng-change="searchArtifacts()"
+                                   placeholder="Search artifacts...">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="category" class="form-label">Category</label>
+                            <select class="form-select" id="category" 
+                                    ng-model="filters.category" 
+                                    ng-change="searchArtifacts()">
+                                <option value="">All Categories</option>
+                                <option ng-repeat="cat in categories" value="{{cat.id}}">
+                                    {{cat.name}}
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="iwi" class="form-label">Iwi Origin</label>
+                            <select class="form-select" id="iwi" 
+                                    ng-model="filters.iwi_origin" 
+                                    ng-change="searchArtifacts()">
+                                <option value="">All Iwi</option>
+                                <option ng-repeat="iwi in iwiOrigins" value="{{iwi}}">
+                                    {{iwi}}
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="perPage" class="form-label">Items</label>
+                            <select class="form-select" id="perPage" 
+                                    ng-model="filters.per_page" 
+                                    ng-change="searchArtifacts()">
+                                <option value="10">10 per page</option>
+                                <option value="20">20 per page</option>
+                                <option value="50">50 per page</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="text-center py-5" ng-if="loading">
+                <div class="loading-spinner mx-auto mb-3"></div>
+                <p>Loading artifacts...</p>
+            </div>
+
+            <!-- Artifacts Grid -->
+            <div class="row" ng-if="!loading && artifacts.length > 0">
+                <div class="col-md-6 col-lg-4" ng-repeat="artifact in artifacts">
+                    <div class="cultural-card h-100">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title">{{artifact.title}}</h5>
+                                <span class="badge sensitivity-badge badge-{{artifact.sensitivity_level}}">
+                                    {{artifact.sensitivity_level | capitalize}}
+                                </span>
+                            </div>
+                            
+                            <p class="card-text text-muted mb-2" ng-if="artifact.title_maori">
+                                <small class="maori-text">{{artifact.title_maori}}</small>
+                            </p>
+                            
+                            <p class="card-text flex-grow-1">
+                                {{(artifact.description || 'No description available') | limitTo: 120}}...
+                            </p>
+                            
+                            <div class="artifact-meta mb-3">
+                                <small class="text-muted">
+                                    <strong>Category:</strong> {{artifact.category | capitalize}}<br>
+                                    <strong>Iwi:</strong> {{artifact.iwi_origin || 'Unknown'}}<br>
+                                    <strong>Media:</strong> {{artifact.media_files_count || 0}} files
+                                </small>
+                            </div>
+                            
+                            <div class="mt-auto">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <a ng-href="#/artifacts/{{artifact.id}}" class="btn btn-primary btn-sm">
+                                        View Details
+                                    </a>
+                                    <div>
+                                        <span class="badge bg-success" ng-if="artifact.is_verified">
+                                            <i class="fas fa-check"></i> Verified
+                                        </span>
+                                        <span class="badge bg-warning" ng-if="!artifact.is_verified">
+                                            <i class="fas fa-clock"></i> Pending
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- No Results -->
+            <div class="text-center py-5" ng-if="!loading && artifacts.length === 0">
+                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                <h4>No artifacts found</h4>
+                <p class="text-muted">Try adjusting your search criteria</p>
+                <button class="btn btn-primary" ng-if="AuthService.isPremium()" ng-click="$location.path('/artifacts/create')">
+                    <i class="fas fa-plus"></i> Add First Artifact
+                </button>
+            </div>
+
+            <!-- Pagination -->
+            <nav ng-if="totalPages > 1 && !loading">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item" ng-class="{disabled: currentPage === 1}">
+                        <a class="page-link" href="#" ng-click="changePage(currentPage - 1)">
+                            <i class="fas fa-chevron-left"></i> Previous
+                        </a>
+                    </li>
+                    
+                    <li class="page-item" ng-repeat="page in [] | range:1:totalPages" 
+                        ng-class="{active: page === currentPage}">
+                        <a class="page-link" href="#" ng-click="changePage(page)">{{page}}</a>
+                    </li>
+                    
+                    <li class="page-item" ng-class="{disabled: currentPage === totalPages}">
+                        <a class="page-link" href="#" ng-click="changePage(currentPage + 1)">
+                            Next <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>

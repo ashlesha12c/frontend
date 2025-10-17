@@ -1,0 +1,91 @@
+<div class="container mt-4">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="hero-section rounded">
+                <div class="container">
+                    <h1 class="display-4">Kia ora, {{AuthService.currentUser.first_name}}!</h1>
+                    <p class="lead">Welcome to the Māori Cultural Heritage Management System</p>
+                    <p>Your current tier: <span class="badge bg-warning">{{AuthService.currentUser.tier}}</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4" ng-if="AuthService.isPremium() && dashboardData.stats">
+        <div class="col-md-3" ng-repeat="(key, value) in dashboardData.stats">
+            <div class="cultural-card">
+                <div class="card-body text-center">
+                    <h3 class="stats-number">{{value}}</h3>
+                    <p class="text-muted">{{key | capitalize | spaceCase}}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Artifacts -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h3>Featured Cultural Artifacts</h3>
+            <div class="row">
+                <div class="col-md-4" ng-repeat="artifact in dashboardData.featuredArtifacts?.recently_verified">
+                    <div class="cultural-card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{artifact.title}}</h5>
+                            <p class="card-text">{{artifact.description | limitTo: 100}}...</p>
+                            <span class="badge" ng-class="'badge-' + artifact.sensitivity_level">
+                                {{artifact.sensitivity_level}}
+                            </span>
+                            <a ng-href="#/artifacts/{{artifact.id}}" class="btn btn-primary btn-sm mt-2">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-md-3">
+            <div class="cultural-card text-center">
+                <div class="card-body">
+                    <i class="fas fa-monument feature-icon"></i>
+                    <h5>Artifacts</h5>
+                    <p>Explore cultural artifacts</p>
+                    <a href="#/artifacts" class="btn btn-outline-primary">Browse</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="cultural-card text-center">
+                <div class="card-body">
+                    <i class="fas fa-map-marker-alt feature-icon"></i>
+                    <h5>Cultural Sites</h5>
+                    <p>Discover sacred places</p>
+                    <a href="#/sites" class="btn btn-outline-primary">Explore</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="cultural-card text-center">
+                <div class="card-body">
+                    <i class="fas fa-robot feature-icon"></i>
+                    <h5>Cultural Assistant</h5>
+                    <p>Get help and guidance</p>
+                    <a href="#/chatbot" class="btn btn-outline-primary">Chat</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="cultural-card text-center">
+                <div class="card-body">
+                    <i class="fas fa-user feature-icon"></i>
+                    <h5>My Profile</h5>
+                    <p>Manage your account</p>
+                    <a href="#/profile" class="btn btn-outline-primary">Profile</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

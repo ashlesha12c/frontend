@@ -1,0 +1,190 @@
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="#/dashboard">Dashboard</a></li>
+                    <li class="breadcrumb-item active">My Profile</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>My Profile</h2>
+                <button class="btn btn-outline-primary" ng-click="toggleEditMode()" ng-if="!editMode">
+                    <i class="fas fa-edit"></i> Edit Profile
+                </button>
+                <div class="d-flex gap-2" ng-if="editMode">
+                    <button class="btn btn-primary" ng-click="updateProfile()" ng-disabled="loading">
+                        <span ng-if="!loading">
+                            <i class="fas fa-save"></i> Save Changes
+                        </span>
+                        <span ng-if="loading">
+                            <div class="loading-spinner me-2" style="display: inline-block; width: 1rem; height: 1rem;"></div>
+                            Saving...
+                        </span>
+                    </button>
+                    <button class="btn btn-outline-secondary" ng-click="toggleEditMode()">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Profile Information -->
+                <div class="col-lg-8">
+                    <div class="cultural-card">
+                        <div class="card-body">
+                            <div class="alert alert-danger" ng-if="error" role="alert">
+                                <i class="fas fa-exclamation-triangle"></i> {{error}}
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-4 text-center mb-4">
+                                    <div class="position-relative d-inline-block">
+                                        <img ng-src="{{user.profile_picture || 'https://via.placeholder.com/150'}}" 
+                                             alt="Profile Picture" 
+                                             class="rounded-circle img-thumbnail" 
+                                             style="width: 150px; height: 150px; object-fit: cover;">
+                                        <div class="mt-3" ng-if="editMode">
+                                            <file-upload accept="image/*" 
+                                                         on-upload="uploadProfilePicture(files[0])"
+                                                         uploading="uploading">
+                                            </file-upload>
+                                            <small class="text-muted d-block mt-1">Click to upload new photo</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-8">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label">First Name</label>
+                                            <input type="text" class="form-control" 
+                                                   ng-model="user.first_name" 
+                                                   ng-disabled="!editMode"
+                                                   placeholder="First name">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Last Name</label>
+                                            <input type="text" class="form-control" 
+                                                   ng-model="user.last_name" 
+                                                   ng-disabled="!editMode"
+                                                   placeholder="Last name">
+                                        </div>
+                                        
+                                        <div class="col-12">
+                                            <label class="form-label">Email Address</label>
+                                            <input type="email" class="form-control" 
+                                                   ng-model="user.email" 
+                                                   disabled
+                                                   placeholder="Email address">
+                                            <small class="form-text text-muted">Email cannot be changed</small>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <label class="form-label">Iwi Affiliation</label>
+                                            <input type="text" class="form-control" 
+                                                   ng-model="user.iwi_affiliation" 
+                                                   ng-disabled="!editMode"
+                                                   placeholder="Your iwi affiliation (optional)">
+                                        </div>
+
+                                        <div class="col-12">
+                                            <label class="form-label">Preferred Language</label>
+                                            <select class="form-select" 
+                                                    ng-model="user.preferred_language" 
+                                                    ng-disabled="!editMode"
+                                                    ng-change="setLanguage(user.preferred_language)">
+                                                <option value="en">English</option>
+                                                <option value="mi">Te Reo Māori</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Account Information -->
+                    <div class="cultural-card mt-4">
+                        <div class="card-body">
+                            <h5 class="card-title">Account Information</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>User Role:</strong> 
+                                        <span class="badge bg-info">{{AuthService.getUserRoleDisplay()}}</span>
+                                    </p>
+                                    <p><strong>Subscription Tier:</strong> 
+                                        <span class="badge tier-badge-{{AuthService.currentUser.tier}}">
+                                            {{AuthService.currentUser.tier | capitalize}}
+                                        </span>
+                                    </p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Member Since:</strong> 
+                                        {{AuthService.currentUser.created_at | date:'longDate'}}
+                                    </p>
+                                    <p><strong>Account Status:</strong> 
+                                        <span class="badge bg-success" ng-if="AuthService.currentUser.is_active">
+                                            Active
+                                        </span>
+                                        <span class="badge bg-danger" ng-if="!AuthService.currentUser.is_active">
+                                            Inactive
+                                        </span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions & Features -->
+                <div class="col-lg-4">
+                    <!-- Quick Actions -->
+                    <div class="cultural-card mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title">Quick Actions</h5>
+                            <div class="d-grid gap-2">
+                                <a href="#/profile/subscription" class="btn btn-outline-primary">
+                                    <i class="fas fa-credit-card"></i> Manage Subscription
+                                </a>
+                                <a href="#/profile/contributions" class="btn btn-outline-success">
+                                    <i class="fas fa-history"></i> My Contributions
+                                </a>
+                                <a href="#/artifacts/create" class="btn btn-outline-info" ng-if="AuthService.canContribute()">
+                                    <i class="fas fa-plus"></i> Add Artifact
+                                </a>
+                                <a href="#/content/create" class="btn btn-outline-warning" ng-if="AuthService.canContribute()">
+                                    <i class="fas fa-book"></i> Create Content
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Available Features -->
+                    <div class="cultural-card">
+                        <div class="card-body">
+                            <h5 class="card-title">Available Features</h5>
+                            <div class="feature-list">
+                                <div class="d-flex align-items-center mb-2" 
+                                     ng-repeat="(feature, enabled) in AuthService.getAvailableFeatures()">
+                                    <i class="fas fa-{{enabled ? 'check text-success' : 'times text-muted'}} me-2"></i>
+                                    <span class="{{enabled ? '' : 'text-muted'}}">
+                                        {{feature | spaceCase}}
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-3 p-3 bg-light rounded">
+                                <small class="text-muted">
+                                    <i class="fas fa-lightbulb"></i> 
+                                    Upgrade your subscription to access more features and contribute to the cultural heritage database.
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

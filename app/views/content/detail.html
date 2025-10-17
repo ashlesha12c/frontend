@@ -1,0 +1,170 @@
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="#/content">Educational Content</a></li>
+                    <li class="breadcrumb-item active">Content Details</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-1">{{content.title}}</h2>
+                    <p class="text-muted mb-0">
+                        <i class="fas fa-{{getContentIcon(content.content_type)}}"></i>
+                        {{content.content_type | capitalize}} • 
+                        {{content.reading_time || 5}} min read
+                    </p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="#/content" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                    <button class="btn btn-outline-primary" ng-if="canEditContent(content)" 
+                            ng-click="$location.path('/content/edit/' + content.id)">
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+                </div>
+            </div>
+
+            <div class="cultural-card" ng-if="loading">
+                <div class="card-body text-center py-5">
+                    <div class="loading-spinner mx-auto mb-3"></div>
+                    <p>Loading content...</p>
+                </div>
+            </div>
+
+            <div class="cultural-card" ng-if="!loading && content">
+                <div class="card-body">
+                    <!-- Content Header -->
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+                                <span class="badge sensitivity-badge badge-{{content.sensitivity_level}}">
+                                    {{content.sensitivity_level | capitalize}}
+                                </span>
+                                <span class="badge bg-secondary">{{content.category || 'General'}}</span>
+                                <span class="badge bg-warning" ng-if="content.requires_premium">
+                                    <i class="fas fa-crown"></i> Premium Content
+                                </span>
+                                <span class="badge bg-success" ng-if="content.is_public">
+                                    <i class="fas fa-globe"></i> Public
+                                </span>
+                            </div>
+
+                            <div class="content-meta mb-3">
+                                <p class="mb-1">
+                                    <strong>Type:</strong> {{content.content_type | capitalize}}
+                                </p>
+                                <p class="mb-1" ng-if="content.tags && content.tags.length > 0">
+                                    <strong>Tags:</strong> 
+                                    <span ng-repeat="tag in content.tags" class="badge bg-light text-dark me-1">
+                                        {{tag}}
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <small class="text-muted">
+                                Created: {{content.created_at | date:'mediumDate'}}
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- Media Preview -->
+                    <div class="text-center mb-4" ng-if="content.thumbnail_url">
+                        <img ng-src="{{content.thumbnail_url}}" alt="{{content.title}}" 
+                             class="img-fluid rounded" style="max-height: 300px;">
+                    </div>
+
+                    <!-- Content Body -->
+                    <div class="content-body">
+                        <div ng-if="content.content_type === 'video' && content.media_url" class="mb-4">
+                            <div class="ratio ratio-16x9">
+                                <video controls class="w-100" ng-if="!isYouTubeUrl(content.media_url)">
+                                    <source ng-src="{{content.media_url}}" type="video/mp4">
+                                    Your browser does not support the video tag.
+                                </video>
+                                <iframe ng-if="isYouTubeUrl(content.media_url)" 
+                                        ng-src="{{getYouTubeEmbedUrl(content.media_url)}}"
+                                        frameborder="0" allowfullscreen>
+                                </iframe>
+                            </div>
+                        </div>
+
+                        <div ng-if="content.content_type === 'audio' && content.media_url" class="mb-4">
+                            <audio controls class="w-100">
+                                <source ng-src="{{content.media_url}}" type="audio/mpeg">
+                                Your browser does not support the audio element.
+                            </audio>
+                        </div>
+
+                        <div class="mb-4">
+                            <div ng-bind-html="content.content | trustHtml"></div>
+                        </div>
+
+                        <!-- Premium Content Notice -->
+                        <div class="alert alert-warning" ng-if="content.requires_premium && !AuthService.isPremium()">
+                            <i class="fas fa-crown"></i>
+                            <strong>Premium Content:</strong> This content requires a premium subscription.
+                            <a href="#/profile/subscription" class="alert-link">Upgrade your account</a> to access premium educational materials.
+                        </div>
+
+                        <!-- Sensitivity Notice -->
+                        <div class="alert alert-cultural" 
+                             ng-if="content.sensitivity_level === 'sacred' || content.sensitivity_level === 'sensitive'">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <strong>Cultural Sensitivity Notice:</strong> This content contains culturally sensitive information. 
+                            Please handle this knowledge with respect and follow appropriate cultural protocols.
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="border-top pt-3 mt-4">
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-share"></i> Share
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-download"></i> Download
+                            </button>
+                            <button class="btn btn-outline-info btn-sm">
+                                <i class="fas fa-bookmark"></i> Save
+                            </button>
+                            <button class="btn btn-outline-success btn-sm" ng-if="content.content_type === 'quiz'">
+                                <i class="fas fa-play"></i> Start Quiz
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+angular.module('maoriCulturalApp').run(['$rootScope', function($rootScope) {
+    $rootScope.getContentIcon = function(contentType) {
+        var icons = {
+            'article': 'file-alt',
+            'video': 'video',
+            'audio': 'headphones',
+            'document': 'file-pdf',
+            'lesson': 'graduation-cap',
+            'quiz': 'question-circle'
+        };
+        return icons[contentType] || 'file';
+    };
+
+    $rootScope.isYouTubeUrl = function(url) {
+        return url && url.includes('youtube.com') || url.includes('youtu.be');
+    };
+
+    $rootScope.getYouTubeEmbedUrl = function(url) {
+        if (!url) return '';
+        var videoId = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/);
+        return videoId ? $sce.trustAsResourceUrl('https://www.youtube.com/embed/' + videoId[1]) : '';
+    };
+}]);
+</script>

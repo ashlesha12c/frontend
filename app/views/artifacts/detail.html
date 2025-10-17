@@ -1,0 +1,182 @@
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="#/artifacts">Artifacts</a></li>
+                    <li class="breadcrumb-item active">Artifact Details</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-1">{{artifact.title}}</h2>
+                    <p class="text-muted mb-0" ng-if="artifact.title_maori">
+                        <span class="maori-text">{{artifact.title_maori}}</span>
+                    </p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="#/artifacts" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                    <button class="btn btn-outline-primary" ng-if="canEditArtifact(artifact)" 
+                            ng-click="$location.path('/artifacts/create')">
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+                    <button class="btn btn-success" ng-if="canVerifyArtifact(artifact)" 
+                            ng-click="verifyArtifact()">
+                        <i class="fas fa-check"></i> Verify
+                    </button>
+                    <button class="btn btn-danger" ng-if="canDeleteArtifact(artifact)" 
+                            ng-click="deleteArtifact()">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+
+            <div class="cultural-card" ng-if="loading">
+                <div class="card-body text-center py-5">
+                    <div class="loading-spinner mx-auto mb-3"></div>
+                    <p>Loading artifact details...</p>
+                </div>
+            </div>
+
+            <div class="cultural-card" ng-if="!loading && artifact">
+                <div class="card-body">
+                    <!-- Artifact Header -->
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+                                <span class="badge sensitivity-badge badge-{{artifact.sensitivity_level}}">
+                                    {{artifact.sensitivity_level | capitalize}}
+                                </span>
+                                <span class="badge bg-secondary">{{artifact.category | capitalize}}</span>
+                                <span class="badge bg-success" ng-if="artifact.is_verified">
+                                    <i class="fas fa-check"></i> Verified
+                                </span>
+                                <span class="badge bg-warning" ng-if="!artifact.is_verified">
+                                    <i class="fas fa-clock"></i> Pending Verification
+                                </span>
+                            </div>
+
+                            <div class="artifact-meta mb-3">
+                                <p class="mb-1" ng-if="artifact.iwi_origin">
+                                    <strong>Iwi Origin:</strong> {{artifact.iwi_origin}}
+                                </p>
+                                <p class="mb-1" ng-if="artifact.location_found">
+                                    <strong>Location:</strong> {{artifact.location_found}}
+                                </p>
+                                <p class="mb-1" ng-if="artifact.date_created">
+                                    <strong>Date:</strong> {{artifact.date_created}}
+                                </p>
+                                <p class="mb-1" ng-if="artifact.materials">
+                                    <strong>Materials:</strong> {{artifact.materials}}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <small class="text-muted">
+                                Created: {{artifact.created_at | date:'mediumDate'}}
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- Artifact Description -->
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="mb-4">
+                                <h5>Description</h5>
+                                <p class="artifact-description" ng-bind-html="artifact.description | trustHtml"></p>
+                                
+                                <div ng-if="artifact.description_maori" class="mt-3 p-3 bg-light rounded">
+                                    <h6 class="maori-text">Whakamārama (Description in Māori)</h6>
+                                    <p class="maori-text mb-0" ng-bind-html="artifact.description_maori | trustHtml"></p>
+                                </div>
+                            </div>
+
+                            <!-- Techniques -->
+                            <div class="mb-4" ng-if="artifact.techniques_used">
+                                <h5>Techniques and Methods</h5>
+                                <p ng-bind-html="artifact.techniques_used | trustHtml"></p>
+                            </div>
+
+                            <!-- Cultural Information -->
+                            <div class="row">
+                                <div class="col-md-6" ng-if="artifact.cultural_protocols">
+                                    <div class="mb-4">
+                                        <h5>Cultural Protocols</h5>
+                                        <p class="small" ng-bind-html="artifact.cultural_protocols | trustHtml"></p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6" ng-if="artifact.access_restrictions">
+                                    <div class="mb-4">
+                                        <h5>Access Information</h5>
+                                        <p class="small" ng-bind-html="artifact.access_restrictions | trustHtml"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Media Section -->
+                        <div class="col-lg-4">
+                            <div class="sticky-top" style="top: 20px;">
+                                <!-- Media Upload -->
+                                <div class="mb-4" ng-if="canUploadMedia(artifact)">
+                                    <h6>Add Media</h6>
+                                    <file-upload accept="image/*,video/*,audio/*,.pdf,.doc,.docx" 
+                                                 on-upload="uploadMedia(files[0])"
+                                                 uploading="uploading">
+                                    </file-upload>
+                                    <small class="text-muted">Supported: Images, Videos, Audio, PDF, Documents</small>
+                                </div>
+
+                                <!-- Media Gallery -->
+                                <div ng-if="artifact.media_files && artifact.media_files.length > 0">
+                                    <h6>Media Files ({{artifact.media_files.length}})</h6>
+                                    <div class="media-gallery">
+                                        <div class="media-item" ng-repeat="media in artifact.media_files">
+                                            <div ng-if="media.category === 'images'">
+                                                <img ng-src="{{media.url || media.thumbnail_url}}" 
+                                                     alt="{{media.original_filename}}"
+                                                     class="img-fluid">
+                                            </div>
+                                            <div ng-if="media.category !== 'images'" 
+                                                 class="d-flex align-items-center justify-content-center bg-light"
+                                                 style="height: 150px;">
+                                                <i class="fas fa-file fa-3x text-muted"></i>
+                                            </div>
+                                            <div class="media-actions" ng-if="canEditArtifact(artifact)">
+                                                <button class="btn btn-sm btn-outline-danger" 
+                                                        ng-click="deleteMedia(media.file_id)">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                            <div class="p-2 bg-dark text-white small">
+                                                {{media.original_filename}}<br>
+                                                <small>{{media.file_size | fileSize}}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="text-center text-muted" 
+                                     ng-if="!artifact.media_files || artifact.media_files.length === 0">
+                                    <i class="fas fa-images fa-2x mb-2"></i>
+                                    <p class="small">No media files available</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sensitivity Notice -->
+                    <div class="alert alert-warning mt-4" 
+                         ng-if="artifact.sensitivity_level === 'sacred' || artifact.sensitivity_level === 'sensitive'">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Cultural Sensitivity Notice:</strong> This content requires cultural understanding 
+                        and respect. Please handle this information appropriately.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,105 @@
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4">
+            <div class="cultural-card mt-5">
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-monument fa-3x text-primary mb-3"></i>
+                        <h2 class="card-title">Welcome Back</h2>
+                        <p class="text-muted">Sign in to your Māori Heritage account</p>
+                    </div>
+
+                    <div class="alert alert-danger" ng-if="error" role="alert">
+                        <i class="fas fa-exclamation-triangle"></i> {{error}}
+                    </div>
+
+                    <form ng-submit="login()" ng-if="isLogin">
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" 
+                                   ng-model="credentials.email" required 
+                                   placeholder="Enter your email">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" 
+                                   ng-model="credentials.password" required 
+                                   placeholder="Enter your password">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 mb-3">
+                            <i class="fas fa-sign-in-alt"></i> Sign In
+                        </button>
+                    </form>
+
+                    <form ng-submit="register()" ng-if="!isLogin">
+                        <div class="mb-3">
+                            <label for="regEmail" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="regEmail" 
+                                   ng-model="user.email" required 
+                                   placeholder="Enter your email">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="firstName" class="form-label">First Name</label>
+                            <input type="text" class="form-control" id="firstName" 
+                                   ng-model="user.first_name" required 
+                                   placeholder="Enter your first name">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="lastName" class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="lastName" 
+                                   ng-model="user.last_name" required 
+                                   placeholder="Enter your last name">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="iwi" class="form-label">Iwi Affiliation (Optional)</label>
+                            <input type="text" class="form-control" id="iwi" 
+                                   ng-model="user.iwi_affiliation" 
+                                   placeholder="Enter your iwi affiliation">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="regPassword" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="regPassword" 
+                                   ng-model="user.password" required 
+                                   placeholder="Create a password">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="confirmPassword" class="form-label">Confirm Password</label>
+                            <input type="password" class="form-control" id="confirmPassword" 
+                                   ng-model="user.confirmPassword" required 
+                                   placeholder="Confirm your password">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 mb-3">
+                            <i class="fas fa-user-plus"></i> Create Account
+                        </button>
+                    </form>
+
+                    <div class="text-center">
+                        <p class="mb-0">
+                            <span ng-if="isLogin">Don't have an account? </span>
+                            <span ng-if="!isLogin">Already have an account? </span>
+                            <a href="#" ng-click="toggleMode()" class="text-decoration-none">
+                                <span ng-if="isLogin">Sign up</span>
+                                <span ng-if="!isLogin">Sign in</span>
+                            </a>
+                        </p>
+                    </div>
+
+                    <div class="mt-4 p-3 bg-light rounded">
+                        <h6 class="mb-2">Demo Accounts:</h6>
+                        <small class="text-muted d-block">Admin: admin@maoriheritage.com / admin123</small>
+                        <small class="text-muted d-block">Kaiārahi: kaiarahi@maoriheritage.com / kaiarahi123</small>
+                        <small class="text-muted">Free User: user@example.com / user123</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

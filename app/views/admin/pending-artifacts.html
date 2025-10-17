@@ -1,0 +1,124 @@
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="#/admin">Admin</a></li>
+                    <li class="breadcrumb-item active">Pending Artifacts</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-clock"></i> Pending Artifact Verification</h2>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary" ng-click="exportPendingArtifacts()">
+                        <i class="fas fa-download"></i> Export List
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="text-center py-5" ng-if="loading">
+                <div class="loading-spinner mx-auto mb-3"></div>
+                <p>Loading pending artifacts...</p>
+            </div>
+
+            <!-- Pending Artifacts Grid -->
+            <div class="row" ng-if="!loading && pendingArtifacts.length > 0">
+                <div class="col-md-6 col-lg-4" ng-repeat="artifact in pendingArtifacts">
+                    <div class="cultural-card h-100">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title">{{artifact.title}}</h5>
+                                <span class="badge sensitivity-badge badge-{{artifact.sensitivity_level}}">
+                                    {{artifact.sensitivity_level | capitalize}}
+                                </span>
+                            </div>
+                            
+                            <p class="card-text text-muted mb-2" ng-if="artifact.title_maori">
+                                <small class="maori-text">{{artifact.title_maori}}</small>
+                            </p>
+                            
+                            <p class="card-text flex-grow-1">
+                                {{(artifact.description || 'No description available') | limitTo: 120}}...
+                            </p>
+                            
+                            <div class="artifact-meta mb-3">
+                                <small class="text-muted">
+                                    <strong>Category:</strong> {{artifact.category | capitalize}}<br>
+                                    <strong>Iwi:</strong> {{artifact.iwi_origin || 'Unknown'}}<br>
+                                    <strong>Contributor:</strong> {{artifact.contributor?.email}}<br>
+                                    <strong>Submitted:</strong> {{artifact.created_at | date:'shortDate'}}
+                                </small>
+                            </div>
+                            
+                            <div class="mt-auto">
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-success" ng-click="verifyArtifact(artifact)">
+                                        <i class="fas fa-check"></i> Verify Artifact
+                                    </button>
+                                    <div class="btn-group">
+                                        <a ng-href="#/artifacts/{{artifact.id}}" class="btn btn-outline-primary">
+                                            <i class="fas fa-eye"></i> View Details
+                                        </a>
+                                        <button class="btn btn-outline-danger">
+                                            <i class="fas fa-times"></i> Reject
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- No Pending Artifacts -->
+            <div class="text-center py-5" ng-if="!loading && pendingArtifacts.length === 0">
+                <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                <h4>No pending artifacts</h4>
+                <p class="text-muted">All artifacts have been verified</p>
+                <a href="#/artifacts" class="btn btn-primary">
+                    <i class="fas fa-history"></i> Browse All Artifacts
+                </a>
+            </div>
+
+            <!-- Verification Guidelines -->
+            <div class="cultural-card mt-4">
+                <div class="card-body">
+                    <h5 class="card-title">Verification Guidelines</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-check-circle text-success"></i> Verify when:</h6>
+                            <ul class="small">
+                                <li>Information is accurate and culturally appropriate</li>
+                                <li>Cultural protocols have been respected</li>
+                                <li>Proper attribution is provided</li>
+                                <li>Sensitivity levels are correctly assigned</li>
+                                <li>Content follows community guidelines</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-times-circle text-danger"></i> Reject when:</h6>
+                            <ul class="small">
+                                <li>Information is inaccurate or misleading</li>
+                                <li>Cultural protocols are violated</li>
+                                <li>Content is disrespectful or inappropriate</li>
+                                <li>Copyright or ownership issues exist</li>
+                                <li>Sensitivity levels are improperly assigned</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-cultural mt-3">
+                        <h6><i class="fas fa-shield-alt"></i> Cultural Responsibility</h6>
+                        <p class="mb-0 small">
+                            As a verifier, you have a responsibility to ensure that all published content 
+                            maintains cultural integrity and respects Māori protocols. When in doubt, 
+                            consult with cultural advisors or reject for further review.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,129 @@
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2>Cultural Sites</h2>
+            <p class="text-muted">Explore sacred Māori cultural sites and locations</p>
+
+            <!-- Search and Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="siteSearch" class="form-label">Search</label>
+                            <input type="text" class="form-control" id="siteSearch" 
+                                   ng-model="filters.search" 
+                                   ng-change="searchSites()"
+                                   placeholder="Search sites...">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="siteType" class="form-label">Site Type</label>
+                            <select class="form-select" id="siteType" 
+                                    ng-model="filters.type" 
+                                    ng-change="searchSites()">
+                                <option value="">All Types</option>
+                                <option ng-repeat="type in siteTypes" value="{{type.id}}">
+                                    {{type.name}}
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="region" class="form-label">Region</label>
+                            <select class="form-select" id="region" 
+                                    ng-model="filters.region" 
+                                    ng-change="searchSites()">
+                                <option value="">All Regions</option>
+                                <option ng-repeat="region in regions" value="{{region}}">
+                                    {{region}}
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="sitePerPage" class="form-label">Items</label>
+                            <select class="form-select" id="sitePerPage" 
+                                    ng-model="filters.per_page" 
+                                    ng-change="searchSites()">
+                                <option value="10">10 per page</option>
+                                <option value="20">20 per page</option>
+                                <option value="50">50 per page</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="text-center py-5" ng-if="loading">
+                <div class="loading-spinner mx-auto mb-3"></div>
+                <p>Loading cultural sites...</p>
+            </div>
+
+            <!-- Sites Grid -->
+            <div class="row" ng-if="!loading && sites.length > 0">
+                <div class="col-md-6 col-lg-4" ng-repeat="site in sites">
+                    <div class="cultural-card h-100">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title">{{site.name}}</h5>
+                                <span class="badge sensitivity-badge badge-{{site.sensitivity_level}}">
+                                    {{site.sensitivity_level | capitalize}}
+                                </span>
+                            </div>
+                            
+                            <p class="card-text text-muted mb-2" ng-if="site.name_maori">
+                                <small class="maori-text">{{site.name_maori}}</small>
+                            </p>
+                            
+                            <p class="card-text flex-grow-1">
+                                <strong>Type:</strong> {{site.site_type | capitalize}}<br>
+                                <strong>Region:</strong> {{site.region}}<br>
+                                <span ng-if="site.iwi_affiliation">
+                                    <strong>Iwi:</strong> {{site.iwi_affiliation}}
+                                </span>
+                            </p>
+                            
+                            <div class="mt-auto">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <a ng-href="#/sites/{{site.id}}" class="btn btn-primary btn-sm">
+                                        View Details
+                                    </a>
+                                    <span class="badge bg-success" ng-if="site.is_active">
+                                        <i class="fas fa-check"></i> Active
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- No Results -->
+            <div class="text-center py-5" ng-if="!loading && sites.length === 0">
+                <i class="fas fa-map-marker-alt fa-3x text-muted mb-3"></i>
+                <h4>No cultural sites found</h4>
+                <p class="text-muted">Try adjusting your search criteria</p>
+            </div>
+
+            <!-- Pagination -->
+            <nav ng-if="totalPages > 1 && !loading">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item" ng-class="{disabled: currentPage === 1}">
+                        <a class="page-link" href="#" ng-click="changePage(currentPage - 1)">
+                            <i class="fas fa-chevron-left"></i> Previous
+                        </a>
+                    </li>
+                    
+                    <li class="page-item" ng-repeat="page in [] | range:1:totalPages" 
+                        ng-class="{active: page === currentPage}">
+                        <a class="page-link" href="#" ng-click="changePage(page)">{{page}}</a>
+                    </li>
+                    
+                    <li class="page-item" ng-class="{disabled: currentPage === totalPages}">
+                        <a class="page-link" href="#" ng-click="changePage(currentPage + 1)">
+                            Next <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>

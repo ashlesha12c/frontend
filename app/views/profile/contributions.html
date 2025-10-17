@@ -1,0 +1,210 @@
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="#/dashboard">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="#/profile">Profile</a></li>
+                    <li class="breadcrumb-item active">My Contributions</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>My Contributions</h2>
+                <div class="d-flex gap-2">
+                    <a href="#/artifacts/create" class="btn btn-primary" ng-if="AuthService.canContribute()">
+                        <i class="fas fa-plus"></i> Add New Artifact
+                    </a>
+                    <a href="#/content/create" class="btn btn-success" ng-if="AuthService.canContribute()">
+                        <i class="fas fa-book"></i> Create Content
+                    </a>
+                </div>
+            </div>
+
+            <div class="alert alert-info" ng-if="!AuthService.canContribute()">
+                <i class="fas fa-info-circle"></i> 
+                <strong>Contribution Feature:</strong> You need a premium subscription to contribute content. 
+                <a href="#/profile/subscription" class="alert-link">Upgrade your account</a> to start contributing.
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="text-center py-5" ng-if="loading">
+                <div class="loading-spinner mx-auto mb-3"></div>
+                <p>Loading your contributions...</p>
+            </div>
+
+            <!-- Contributions Summary -->
+            <div class="row mb-4" ng-if="!loading && AuthService.canContribute()">
+                <div class="col-md-3">
+                    <div class="cultural-card text-center">
+                        <div class="card-body">
+                            <h3 class="stats-number text-primary">{{contributions.length}}</h3>
+                            <p class="text-muted mb-0">Total Artifacts</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="cultural-card text-center">
+                        <div class="card-body">
+                            <h3 class="stats-number text-success">
+                                {{(contributions | filter: {is_verified: true}).length}}
+                            </h3>
+                            <p class="text-muted mb-0">Verified</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="cultural-card text-center">
+                        <div class="card-body">
+                            <h3 class="stats-number text-warning">
+                                {{(contributions | filter: {is_verified: false}).length}}
+                            </h3>
+                            <p class="text-muted mb-0">Pending</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="cultural-card text-center">
+                        <div class="card-body">
+                            <h3 class="stats-number text-info">
+                                {{getTotalMediaFiles(contributions)}}
+                            </h3>
+                            <p class="text-muted mb-0">Media Files</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contributions List -->
+            <div class="cultural-card" ng-if="!loading && contributions.length > 0">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">My Cultural Artifacts</h5>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Sensitivity</th>
+                                    <th>Status</th>
+                                    <th>Media</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr ng-repeat="artifact in contributions">
+                                    <td>
+                                        <strong>{{artifact.title}}</strong>
+                                        <div ng-if="artifact.title_maori" class="maori-text small">
+                                            {{artifact.title_maori}}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{artifact.category | capitalize}}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge sensitivity-badge badge-{{artifact.sensitivity_level}}">
+                                            {{artifact.sensitivity_level | capitalize}}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge" ng-class="artifact.is_verified ? 'bg-success' : 'bg-warning'">
+                                            {{artifact.is_verified ? 'Verified' : 'Pending'}}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">
+                                            {{artifact.media_files_count || 0}} files
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">
+                                            {{artifact.created_at | date:'shortDate'}}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a ng-href="#/artifacts/{{artifact.id}}" class="btn btn-outline-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <button class="btn btn-outline-secondary" 
+                                                    ng-click="$location.path('/artifacts/create').search({edit: artifact.id})">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-outline-danger" 
+                                                    ng-click="deleteArtifact(artifact)"
+                                                    ng-if="AuthService.isAdmin() || artifact.contributor_id === AuthService.currentUser.id">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- No Contributions -->
+            <div class="text-center py-5" ng-if="!loading && contributions.length === 0 && AuthService.canContribute()">
+                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                <h4>No contributions yet</h4>
+                <p class="text-muted mb-4">Start contributing to the cultural heritage database</p>
+                <a href="#/artifacts/create" class="btn btn-primary btn-lg">
+                    <i class="fas fa-plus"></i> Add Your First Artifact
+                </a>
+            </div>
+
+            <!-- Contribution Guidelines -->
+            <div class="cultural-card mt-4">
+                <div class="card-body">
+                    <h5 class="card-title">Contribution Guidelines</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-check-circle text-success"></i> Do:</h6>
+                            <ul class="small">
+                                <li>Provide accurate and verified information</li>
+                                <li>Respect cultural sensitivity levels</li>
+                                <li>Include proper attribution and sources</li>
+                                <li>Follow cultural protocols and guidelines</li>
+                                <li>Use appropriate language and terminology</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-times-circle text-danger"></i> Don't:</h6>
+                            <ul class="small">
+                                <li>Share sacred knowledge without permission</li>
+                                <li>Use disrespectful or inappropriate content</li>
+                                <li>Upload copyrighted material without permission</li>
+                                <li>Provide unverified or speculative information</li>
+                                <li>Ignore cultural protocols and sensitivities</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-cultural mt-3">
+                        <h6><i class="fas fa-shield-alt"></i> Cultural Responsibility</h6>
+                        <p class="mb-0 small">
+                            As a contributor, you have a responsibility to ensure that all shared information 
+                            respects Māori cultural protocols and preserves the integrity of cultural heritage. 
+                            All contributions are reviewed by cultural advisors before publication.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+angular.module('maoriCulturalApp').run(['$rootScope', function($rootScope) {
+    $rootScope.getTotalMediaFiles = function(contributions) {
+        if (!contributions) return 0;
+        return contributions.reduce(function(total, artifact) {
+            return total + (artifact.media_files_count || 0);
+        }, 0);
+    };
+}]);
+</script>

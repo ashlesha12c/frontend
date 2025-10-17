@@ -1,0 +1,388 @@
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-crown"></i> Admin Dashboard</h2>
+                <div class="btn-group">
+                    <button class="btn btn-outline-primary" ng-class="{'active': currentView === 'dashboard'}" 
+                            ng-click="changeView('dashboard')">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </button>
+                    <button class="btn btn-outline-primary" ng-class="{'active': currentView === 'users'}" 
+                            ng-click="changeView('users')">
+                        <i class="fas fa-users"></i> Users
+                    </button>
+                    <button class="btn btn-outline-primary" ng-class="{'active': currentView === 'pending'}" 
+                            ng-click="changeView('pending')">
+                        <i class="fas fa-clock"></i> Pending
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="text-center py-5" ng-if="loading">
+                <div class="loading-spinner mx-auto mb-3"></div>
+                <p>Loading admin data...</p>
+            </div>
+
+            <!-- Dashboard View -->
+            <div ng-if="!loading && currentView === 'dashboard'">
+                <!-- Statistics Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="admin-stats-card">
+                            <div class="text-center">
+                                <h3 class="stats-number">{{stats.user_stats?.total_users || 0}}</h3>
+                                <p>Total Users</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="admin-stats-card">
+                            <div class="text-center">
+                                <h3 class="stats-number">{{stats.user_stats?.premium_users || 0}}</h3>
+                                <p>Premium Users</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="admin-stats-card">
+                            <div class="text-center">
+                                <h3 class="stats-number">{{stats.content_stats?.total_artifacts || 0}}</h3>
+                                <p>Total Artifacts</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="admin-stats-card">
+                            <div class="text-center">
+                                <h3 class="stats-number">{{stats.content_stats?.pending_verification || 0}}</h3>
+                                <p>Pending Verification</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats Row -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="cultural-card">
+                            <div class="card-body">
+                                <h6 class="card-title">User Distribution</h6>
+                                <div class="d-flex justify-content-between">
+                                    <span>Free Users:</span>
+                                    <strong>{{stats.user_stats?.free_users || 0}}</strong>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Active Users:</span>
+                                    <strong>{{stats.user_stats?.active_users || 0}}</strong>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>New Today:</span>
+                                    <strong>{{stats.user_stats?.new_users_today || 0}}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="cultural-card">
+                            <div class="card-body">
+                                <h6 class="card-title">Content Stats</h6>
+                                <div class="d-flex justify-content-between">
+                                    <span>Verified Artifacts:</span>
+                                    <strong>{{stats.content_stats?.verified_artifacts || 0}}</strong>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Cultural Sites:</span>
+                                    <strong>{{stats.content_stats?.total_sites || 0}}</strong>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Chat Sessions:</span>
+                                    <strong>{{stats.usage_stats?.total_chat_sessions || 0}}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="cultural-card">
+                            <div class="card-body">
+                                <h6 class="card-title">Financial Stats</h6>
+                                <div class="d-flex justify-content-between">
+                                    <span>Total Revenue:</span>
+                                    <strong>${{stats.financial_stats?.total_revenue || 0}}</strong>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Monthly Revenue:</span>
+                                    <strong>${{stats.financial_stats?.monthly_revenue || 0}}</strong>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Active Subscriptions:</span>
+                                    <strong>{{stats.financial_stats?.active_subscriptions || 0}}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pending Artifacts Section -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-clock"></i> Recent Pending Artifacts
+                                </h5>
+                                <a href="#/admin/artifacts/pending" class="btn btn-sm btn-outline-primary">
+                                    View All
+                                </a>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Title</th>
+                                                <th>Category</th>
+                                                <th>Contributor</th>
+                                                <th>Submitted</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr ng-repeat="artifact in pendingArtifacts | limitTo: 5">
+                                                <td>{{artifact.title}}</td>
+                                                <td>{{artifact.category}}</td>
+                                                <td>{{artifact.contributor?.email}}</td>
+                                                <td>{{artifact.created_at | date:'shortDate'}}</td>
+                                                <td>
+                                                    <button class="btn btn-success btn-sm" ng-click="verifyArtifact(artifact)">
+                                                        <i class="fas fa-check"></i> Verify
+                                                    </button>
+                                                    <a ng-href="#/artifacts/{{artifact.id}}" class="btn btn-primary btn-sm">
+                                                        <i class="fas fa-eye"></i> View
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            <tr ng-if="pendingArtifacts.length === 0">
+                                                <td colspan="5" class="text-center text-muted">
+                                                    No artifacts pending verification
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-user-plus"></i> Recent User Registrations
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="list-group list-group-flush">
+                                    <div class="list-group-item" ng-repeat="user in recentActivity.recent_users | limitTo: 5">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <strong>{{user.name}}</strong>
+                                                <small class="d-block text-muted">{{user.email}}</small>
+                                            </div>
+                                            <div class="text-end">
+                                                <span class="badge bg-secondary">{{user.role}}</span>
+                                                <small class="d-block text-muted">{{user.created_at | date:'shortDate'}}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="list-group-item text-center text-muted" 
+                                         ng-if="!recentActivity.recent_users || recentActivity.recent_users.length === 0">
+                                        No recent user registrations
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-history"></i> Recent Artifacts
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="list-group list-group-flush">
+                                    <div class="list-group-item" ng-repeat="artifact in recentActivity.recent_artifacts | limitTo: 5">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <strong>{{artifact.title}}</strong>
+                                                <small class="d-block text-muted">{{artifact.category}}</small>
+                                            </div>
+                                            <div class="text-end">
+                                                <span class="badge" ng-class="artifact.is_verified ? 'bg-success' : 'bg-warning'">
+                                                    {{artifact.is_verified ? 'Verified' : 'Pending'}}
+                                                </span>
+                                                <small class="d-block text-muted">{{artifact.created_at | date:'shortDate'}}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="list-group-item text-center text-muted" 
+                                         ng-if="!recentActivity.recent_artifacts || recentActivity.recent_artifacts.length === 0">
+                                        No recent artifacts
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users View -->
+            <div ng-if="!loading && currentView === 'users'">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-users"></i> User Management
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Role</th>
+                                        <th>Tier</th>
+                                        <th>Status</th>
+                                        <th>Registered</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr ng-repeat="user in users">
+                                        <td>
+                                            <strong>{{user.first_name}} {{user.last_name}}</strong>
+                                            <div ng-if="user.iwi_affiliation" class="small text-muted">
+                                                {{user.iwi_affiliation}}
+                                            </div>
+                                        </td>
+                                        <td>{{user.email}}</td>
+                                        <td>
+                                            <select class="form-select form-select-sm" ng-model="user.role" 
+                                                    ng-change="updateUserRole(user, user.role)">
+                                                <option value="free">Free</option>
+                                                <option value="premium">Premium</option>
+                                                <option value="kaiarahi">Kaiārahi</option>
+                                                <option value="admin">Admin</option>
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <span class="badge" ng-class="{
+                                                'tier-badge-free': user.tier === 'free',
+                                                'tier-badge-basic': user.tier === 'basic', 
+                                                'tier-badge-premium': user.tier === 'premium',
+                                                'tier-badge-enterprise': user.tier === 'enterprise'
+                                            }">
+                                                {{user.tier}}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge" ng-class="user.is_active ? 'bg-success' : 'bg-danger'">
+                                                {{user.is_active ? 'Active' : 'Inactive'}}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">
+                                                {{user.created_at | date:'shortDate'}}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn" 
+                                                        ng-class="user.is_active ? 'btn-warning' : 'btn-success'"
+                                                        ng-click="toggleUserStatus(user)">
+                                                    {{user.is_active ? 'Deactivate' : 'Activate'}}
+                                                </button>
+                                                <button class="btn btn-outline-info">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pending Artifacts View -->
+            <div ng-if="!loading && currentView === 'pending'">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-clock"></i> Artifacts Pending Verification
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Category</th>
+                                        <th>Contributor</th>
+                                        <th>Sensitivity</th>
+                                        <th>Submitted</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr ng-repeat="artifact in pendingArtifacts">
+                                        <td>
+                                            <strong>{{artifact.title}}</strong>
+                                            <div ng-if="artifact.title_maori" class="maori-text small">
+                                                {{artifact.title_maori}}
+                                            </div>
+                                        </td>
+                                        <td>{{artifact.category}}</td>
+                                        <td>{{artifact.contributor?.email}}</td>
+                                        <td>
+                                            <span class="badge sensitivity-badge badge-{{artifact.sensitivity_level}}">
+                                                {{artifact.sensitivity_level | capitalize}}
+                                            </span>
+                                        </td>
+                                        <td>{{artifact.created_at | date:'medium'}}</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-success" ng-click="verifyArtifact(artifact)">
+                                                    <i class="fas fa-check"></i> Verify
+                                                </button>
+                                                <a ng-href="#/artifacts/{{artifact.id}}" class="btn btn-primary">
+                                                    <i class="fas fa-eye"></i> View
+                                                </a>
+                                                <button class="btn btn-outline-danger">
+                                                    <i class="fas fa-times"></i> Reject
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr ng-if="pendingArtifacts.length === 0">
+                                        <td colspan="6" class="text-center text-muted">
+                                            No artifacts pending verification
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

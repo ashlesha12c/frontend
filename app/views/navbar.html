@@ -1,0 +1,109 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="#/dashboard">
+            <i class="fas fa-monument"></i> Māori Heritage
+        </a>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <!-- Main Navigation -->
+            <ul class="navbar-nav me-auto" ng-if="AuthService.isAuthenticated()">
+                <li class="nav-item">
+                    <a class="nav-link" ng-class="{active: isActive('/dashboard')}" href="#/dashboard">
+                        <i class="fas fa-home"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" ng-class="{active: isActive('/artifacts')}" href="#/artifacts">
+                        <i class="fas fa-history"></i> Artifacts
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" ng-class="{active: isActive('/sites')}" href="#/sites">
+                        <i class="fas fa-map-marker-alt"></i> Cultural Sites
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" ng-class="{active: isActive('/content')}" href="#/content">
+                        <i class="fas fa-book"></i> Content
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" ng-class="{active: isActive('/chatbot')}" href="#/chatbot">
+                        <i class="fas fa-robot"></i> Cultural Assistant
+                    </a>
+                </li>
+                
+                <!-- Admin Menu -->
+                <li class="nav-item dropdown" ng-if="AuthService.canAccessAdmin()">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-crown"></i> Admin
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#/admin">Admin Dashboard</a></li>
+                        <li><a class="dropdown-item" href="#/admin/users">User Management</a></li>
+                        <li><a class="dropdown-item" href="#/admin/artifacts/pending">Pending Verification</a></li>
+                    </ul>
+                </li>
+                
+                <!-- Kaiarahi Menu -->
+                <li class="nav-item" ng-if="AuthService.isKaiarahi() && !AuthService.isAdmin()">
+                    <a class="nav-link" ng-class="{active: isActive('/kaiarahi')}" href="#/kaiarahi">
+                        <i class="fas fa-user-shield"></i> Kaiārahi Panel
+                    </a>
+                </li>
+            </ul>
+            
+            <!-- User Menu -->
+            <ul class="navbar-nav ms-auto" ng-if="AuthService.isAuthenticated()">
+                <!-- Language Switcher -->
+                <li class="nav-item">
+                    <language-switcher></language-switcher>
+                </li>
+                
+                <!-- User Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user"></i> 
+                        {{AuthService.currentUser.first_name}} 
+                        <span class="badge tier-badge-{{AuthService.currentUser.tier}} ms-1">
+                            {{AuthService.currentUser.tier}}
+                        </span>
+                        <span class="badge bg-info ms-1" ng-if="AuthService.isAdmin()">Admin</span>
+                        <span class="badge bg-success ms-1" ng-if="AuthService.isKaiarahi() && !AuthService.isAdmin()">Kaiārahi</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <span class="dropdown-item-text">
+                                <small>Signed in as <strong>{{AuthService.getUserRoleDisplay()}}</strong></small>
+                            </span>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#/profile"><i class="fas fa-user-cog"></i> Profile</a></li>
+                        <li><a class="dropdown-item" href="#/profile/subscription"><i class="fas fa-credit-card"></i> Subscription</a></li>
+                        <li><a class="dropdown-item" href="#/profile/contributions"><i class="fas fa-history"></i> My Contributions</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="#" ng-click="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                    </ul>
+                </li>
+            </ul>
+            
+            <!-- Login/Register for unauthenticated users -->
+            <ul class="navbar-nav ms-auto" ng-if="!AuthService.isAuthenticated()">
+                <li class="nav-item">
+                    <a class="nav-link" ng-class="{active: isActive('/login')}" href="#/login">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" ng-class="{active: isActive('/register')}" href="#/register">
+                        <i class="fas fa-user-plus"></i> Register
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>

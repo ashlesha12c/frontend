@@ -1,0 +1,158 @@
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="#/sites">Cultural Sites</a></li>
+                    <li class="breadcrumb-item active">Site Details</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-1">{{site.name}}</h2>
+                    <p class="text-muted mb-0" ng-if="site.name_maori">
+                        <span class="maori-text">{{site.name_maori}}</span>
+                    </p>
+                </div>
+                <a href="#/sites" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Sites
+                </a>
+            </div>
+
+            <div class="cultural-card" ng-if="loading">
+                <div class="card-body text-center py-5">
+                    <div class="loading-spinner mx-auto mb-3"></div>
+                    <p>Loading site details...</p>
+                </div>
+            </div>
+
+            <div class="cultural-card" ng-if="!loading && site">
+                <div class="card-body">
+                    <!-- Site Header -->
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+                                <span class="badge sensitivity-badge badge-{{site.sensitivity_level}}">
+                                    {{site.sensitivity_level | capitalize}}
+                                </span>
+                                <span class="badge bg-secondary">{{site.site_type | capitalize}}</span>
+                                <span class="badge bg-success" ng-if="site.is_active">
+                                    <i class="fas fa-check"></i> Active
+                                </span>
+                            </div>
+
+                            <div class="site-meta mb-3">
+                                <p class="mb-1" ng-if="site.iwi_affiliation">
+                                    <strong>Iwi Affiliation:</strong> {{site.iwi_affiliation}}
+                                </p>
+                                <p class="mb-1" ng-if="site.region">
+                                    <strong>Region:</strong> {{site.region}}
+                                </p>
+                                <p class="mb-1" ng-if="site.address">
+                                    <strong>Address:</strong> {{site.address}}
+                                </p>
+                                <p class="mb-1" ng-if="site.managed_by">
+                                    <strong>Managed by:</strong> {{site.managed_by}}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Site Description -->
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="mb-4" ng-if="site.description">
+                                <h5>Description</h5>
+                                <p class="site-description" ng-bind-html="site.description | trustHtml"></p>
+                                
+                                <div ng-if="site.description_maori" class="mt-3 p-3 bg-light rounded">
+                                    <h6 class="maori-text">Whakamārama (Description in Māori)</h6>
+                                    <p class="maori-text mb-0" ng-bind-html="site.description_maori | trustHtml"></p>
+                                </div>
+                            </div>
+
+                            <!-- Historical Significance -->
+                            <div class="mb-4" ng-if="site.historical_significance">
+                                <h5>Historical Significance</h5>
+                                <p ng-bind-html="site.historical_significance | trustHtml"></p>
+                            </div>
+
+                            <!-- Cultural Information -->
+                            <div class="row">
+                                <div class="col-md-6" ng-if="site.cultural_protocols">
+                                    <div class="mb-4">
+                                        <h5>Cultural Protocols</h5>
+                                        <p class="small" ng-bind-html="site.cultural_protocols | trustHtml"></p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6" ng-if="site.access_instructions">
+                                    <div class="mb-4">
+                                        <h5>Access Instructions</h5>
+                                        <p class="small" ng-bind-html="site.access_instructions | trustHtml"></p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Contact Information -->
+                            <div class="mb-4" ng-if="site.contact_info">
+                                <h5>Contact Information</h5>
+                                <p class="small">{{site.contact_info}}</p>
+                            </div>
+                        </div>
+
+                        <!-- Location Information -->
+                        <div class="col-lg-4">
+                            <div class="sticky-top" style="top: 20px;">
+                                <!-- Location Details -->
+                                <div class="cultural-card mb-4">
+                                    <div class="card-body">
+                                        <h6><i class="fas fa-map-marker-alt"></i> Location</h6>
+                                        <div ng-if="site.latitude && site.longitude">
+                                            <p class="small mb-2">
+                                                <strong>Coordinates:</strong><br>
+                                                {{site.latitude | number:6}}, {{site.longitude | number:6}}
+                                            </p>
+                                            <button class="btn btn-outline-primary btn-sm w-100">
+                                                <i class="fas fa-external-link-alt"></i> View on Map
+                                            </button>
+                                        </div>
+                                        <div ng-if="!site.latitude || !site.longitude">
+                                            <p class="text-muted small">Location coordinates not available</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Quick Actions -->
+                                <div class="cultural-card">
+                                    <div class="card-body">
+                                        <h6>Quick Actions</h6>
+                                        <div class="d-grid gap-2">
+                                            <button class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-directions"></i> Get Directions
+                                            </button>
+                                            <button class="btn btn-outline-secondary btn-sm">
+                                                <i class="fas fa-share"></i> Share Site
+                                            </button>
+                                            <button class="btn btn-outline-info btn-sm" ng-if="canEditSite(site)">
+                                                <i class="fas fa-edit"></i> Edit Details
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cultural Sensitivity Notice -->
+                    <div class="alert alert-warning mt-4" 
+                         ng-if="site.sensitivity_level === 'sacred' || site.sensitivity_level === 'sensitive'">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Cultural Sensitivity Notice:</strong> This is a sacred cultural site. 
+                        Please respect all protocols and access restrictions when visiting.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
